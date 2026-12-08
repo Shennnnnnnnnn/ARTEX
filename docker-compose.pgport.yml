@@ -1,0 +1,13 @@
+# Native-run overlay: publish the compose PostgreSQL to the host loopback so a
+# locally built ./artex (config.json database.host=127.0.0.1) can reuse the same
+# database and pgdata volume. Layer it only while running the native panel:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.desktop.yml \
+#     -f docker-compose.pgport.yml up -d postgres
+#
+# The container data stays in the pgdata volume; recreating postgres with this
+# overlay does not lose it.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
