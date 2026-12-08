@@ -258,6 +258,7 @@ RUN set -eux; \
     rm -f /tmp/requirements-bbot.lock; \
     ln -s /opt/bbot/bin/bbot /usr/local/bin/bbot; \
     if [ "${TARGETARCH:-amd64}" = "arm64" ]; then \
+      printf 'Acquire::Retries "8";\nAcquire::http::Timeout "60";\n' > /etc/apt/apt.conf.d/80retries; \
       apt-get update; \
       apt-get install -y --no-install-recommends chromium; \
       rm -rf /var/lib/apt/lists/*; \
