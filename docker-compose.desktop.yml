@@ -40,6 +40,24 @@ services:
       - keys:/app/keys
       - skills:/app/skills
 
+  artex-runner:
+    # The base file bind-mounts the host ./data/tasks and ./data/egress-audit
+    # into the runner, and the runner derives worker-container bind sources from
+    # that host path. With the artex service above moved to named volumes, those
+    # two trees diverge (panel writes /app/data/tasks/<id>/... into the volume
+    # while workers get an empty host directory as /workspace). Bind the runner
+    # at the SAME subpaths of the data volume so panel, runner, workers and the
+    # egress proxy share one tree; resolveHostWorkspaceRoot then discovers the
+    # volume's daemon-side source via the runner's own mount inspect. The volume
+    # name follows the compose project (directory name "artex" -> artex_data).
+    volumes:
+      - type: bind
+        source: /var/lib/docker/volumes/artex_data/_data/tasks
+        target: /app/data/tasks
+      - type: bind
+        source: /var/lib/docker/volumes/artex_data/_data/egress-audit
+        target: /app/data/egress-audit
+
 volumes:
   data:
   keys:
